@@ -20,6 +20,7 @@
             <NuxtImg
               class="c-deputy__image"
               :src="deputy.image"
+              provider="none"
               :alt="'Foto de ' + deputy.name"
               :width="256"
               :height="256"

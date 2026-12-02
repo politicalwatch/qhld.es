@@ -15,6 +15,7 @@
       >
         <NuxtImg
           :src="deputy.image"
+          provider="none"
           :title="deputy.name"
           :alt="deputy.name"
           :width="imgSize"

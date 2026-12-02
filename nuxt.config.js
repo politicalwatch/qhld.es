@@ -137,6 +137,7 @@ export default defineNuxtConfig({
     domains: ["www.congreso.es"],
     format: ["webp"],
     quality: 80,
+    none: {},
   },
 
   icon: {
