@@ -39,6 +39,10 @@ export default defineNuxtConfig({
     },
   },
 
+  // Bundled by @nuxtjs/seo, not used here
+  aiReady: false,
+  skewProtection: false,
+
   sitemap: {
     // Increase cache from default 10min — data updates at most daily.
     cacheMaxAgeSeconds: 3600,
@@ -92,8 +96,8 @@ export default defineNuxtConfig({
       es: {
         // Override module default: removes non-compliant implied-consent sentence
         bannerDescription: "Utilizamos cookies propias y de terceros para mostrarle la página web y comprender cómo la utiliza, con el fin de mejorar nuestros servicios. Puede aceptarlas, rechazarlas o configurar sus preferencias.",
-        // Unambiguous reject labels per AEPD (defaults: "Acepto lo necesario" / "Borrar todo")
-        decline: "Rechazar",
+        // Unambiguous reject label per AEPD (default: "Aceptar solo las necesarias")
+        acceptNecessary: "Rechazar",
         declineAll: "Rechazar todo",
       },
     },
