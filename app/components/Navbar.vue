@@ -2,21 +2,28 @@
   <header class="c-navbar">
     <div
       class="c-disclaimer"
-      v-if="!closedDisclaimer && disclaimer.hasOwnProperty('name')"
+      v-if="!closedDisclaimer && disclaimer.text"
     >
+      <span
+        v-if="!disclaimer.url"
+        class="c-disclaimer__content"
+        v-html="disclaimer.text"
+      ></span>
       <a
-        v-if="disclaimer.external"
-        :href="disclaimer.route"
+        v-else-if="isExternalDisclaimer"
+        class="c-disclaimer__content"
+        :href="disclaimer.url"
         target="_blank"
-        v-html="disclaimer.name"
+        rel="noopener"
+        v-html="disclaimer.text"
       ></a>
-      <router-link
-        v-else
-        :to="{ name: disclaimer.route }"
-        v-html="disclaimer.name"
-      ></router-link>
+      <NuxtLink v-else class="c-disclaimer__content" :to="disclaimer.url">
+        <!-- v-html on a component is dropped during SSR, so render the text in an inner element -->
+        <span v-html="disclaimer.text"></span>
+      </NuxtLink>
 
       <button
+        v-if="isClosableDisclaimer"
         class="c-disclaimer__close"
         id="disclaimer-close"
         aria-label="Close Disclaimer"
@@ -111,8 +118,12 @@ const { links, disclaimer, preImage, logo } = defineProps({
 const closedMessage = ref(false);
 const menuVisible = ref(false);
 
+const isExternalDisclaimer = computed(() => /^https?:\/\//.test(disclaimer.url || ""));
+// Env values arrive as strings or destr-parsed booleans; only an explicit false disables closing
+const isClosableDisclaimer = computed(() => String(disclaimer.closable) !== "false");
+
 const closedDisclaimer = computed(() => {
-  if (import.meta.server) return false;
+  if (import.meta.server || !isClosableDisclaimer.value) return false;
   return window.sessionStorage.getItem("closedDisclaimer") ||
     closedMessage.value
     ? true
@@ -351,17 +362,16 @@ const closeMenuMobile = () => {
     text-transform: none;
     color: $secondary-dark;
     background-color: $yellow;
-    padding: rem($spacer-unit) rem($spacer-unit * 2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    // Side padding reserves room for the absolutely positioned close button, keeping the text centred
+    padding: rem($spacer-unit) rem($spacer-unit * 5);
+    position: relative;
+    text-align: center;
   }
 
   a,
   button {
     color: $secondary-dark;
     text-decoration: none;
-    margin-left: auto;
 
     img {
       height: 25px;
@@ -371,9 +381,15 @@ const closeMenuMobile = () => {
     }
   }
 
-  button {
+  &__close {
+    position: absolute;
+    top: 50%;
+    right: rem($spacer-unit * 2);
+    transform: translateY(-50%);
+    display: flex;
     background: none;
     border: none;
+    cursor: pointer;
   }
 }
 </style>

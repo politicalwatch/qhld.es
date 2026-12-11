@@ -73,6 +73,12 @@ export default defineNuxtConfig({
       knowledgebase: process.env.NUXT_PUBLIC_KNOWLEDGEBASE || "politicas",
       useAlerts: process.env.NUXT_PUBLIC_USE_ALERTS === "true",
       shortname: process.env.NUXT_PUBLIC_SHORTNAME || "qhld",
+      // Top banner. Overridden at runtime by NUXT_PUBLIC_DISCLAIMER_* (no rebuild needed).
+      disclaimer: {
+        text: "",
+        url: "",
+        closable: true,
+      },
     },
   },
 

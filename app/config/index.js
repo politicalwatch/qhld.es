@@ -21,7 +21,6 @@ export default {
       condition: true,
     },
   ],
-  DISCLAIMER: {},
   LOGO: "/img/logo.svg",
 
   STYLES: {

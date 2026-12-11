@@ -7,7 +7,7 @@
         pre-image="/img/yellow.png"
         :links="MENU"
         :logo="LOGO"
-        :disclaimer="DISCLAIMER"
+        :disclaimer="disclaimer"
       />
       <div class="page-container">
         <NuxtPage />
@@ -22,8 +22,8 @@ import { es } from '@nuxt/ui/locale'
 import config from "@/config";
 
 const MENU = config.MENU;
-const DISCLAIMER = config.DISCLAIMER;
 const LOGO = config.LOGO;
+const { disclaimer } = useRuntimeConfig().public;
 
 // Site-wide default OG image — overridden per-page by detail pages via defineOgImage()
 useSeoMeta({
