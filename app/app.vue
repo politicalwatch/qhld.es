@@ -53,6 +53,12 @@ useSchemaOrg([
   flex-direction: column;
   justify-content: center;
   align-items: center;
+
+  // Flex items shrink to their content width under align-items: center, which made
+  // pages with little content (e.g. some deputy profiles) render narrower than others.
+  > * {
+    width: 100%;
+  }
 }
 
 </style>
