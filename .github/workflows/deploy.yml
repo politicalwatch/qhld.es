@@ -4,6 +4,14 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 
 jobs:
   build-and-push:
@@ -12,7 +20,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Log in to Docker Hub
         uses: docker/login-action@v4
@@ -35,16 +43,17 @@ jobs:
 
     steps:
       - name: SSH into Server and Deploy
-        uses: appleboy/ssh-action@v1.2.1
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.PROD_SERVER_HOST }}
           username: ${{ secrets.PROD_SERVER_USER }}
           key: ${{ secrets.PROD_SERVER_SSH_KEY }}
           script: |
+            set -e
             cd ${{ secrets.PROD_SERVER_PATH }}
             docker compose pull
-            docker compose down
-            docker compose up -d --remove-orphans
+            # --wait fails the deploy if the container's healthcheck doesn't pass
+            docker compose up -d --wait --wait-timeout 120 --remove-orphans
 
   notify:
     name: Send Slack Notification
@@ -55,7 +64,7 @@ jobs:
     steps:
       - name: Send success message to Slack on success
         if: ${{ needs.build-and-push.result == 'success' && needs.deploy.result == 'success' }}
-        uses: slackapi/slack-github-action@v2.1.1
+        uses: slackapi/slack-github-action@v4.1.0
         with:
           method: chat.postMessage
           token: ${{ secrets.SLACK_BOT_TOKEN }}
@@ -67,7 +76,7 @@ jobs:
 
       - name: Send failure message to Slack on error
         if: ${{ needs.build-and-push.result == 'failure' || needs.deploy.result == 'failure' }}
-        uses: slackapi/slack-github-action@v2.1.1
+        uses: slackapi/slack-github-action@v4.1.0
         with:
           method: chat.postMessage
           token: ${{ secrets.SLACK_BOT_TOKEN }}
