@@ -57,6 +57,16 @@
           </p>
           <ul>
             <li>
+              <em>ncc_c</em>: Cookie propia y técnica. Guarda si ha respondido
+              al aviso de cookies, para no volver a mostrárselo en cada visita.
+              No contiene datos personales y caduca a los 6 meses.
+            </li>
+            <li>
+              <em>ncc_e</em>: Cookie propia y técnica. Guarda qué cookies
+              opcionales ha aceptado, para respetar su elección. No contiene
+              datos personales y caduca a los 6 meses.
+            </li>
+            <li>
               <em>qhld-birthday-closed</em>: Cookie propia y técnica. Guarda
               la fecha en la que ha cerrado el aviso de cumpleaños de la página
               de diputados, para no volver a mostrárselo ese mismo día. No
