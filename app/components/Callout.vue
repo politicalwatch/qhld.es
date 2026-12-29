@@ -3,7 +3,7 @@
     <button
       v-if="canClose"
       class="c-callout__button"
-      @click="closeCallout(closeCallback())"
+      @click="closeCallout"
       aria-label="Close"
     >
       <Icon name="mdi:close" />
@@ -19,23 +19,29 @@
 const { closeId, checkClosed, closeCallback } = defineProps({
   canClose: { type: Boolean, default: true },
   closeId: { type: String },
+  // Receives the stored value and returns whether the callout should stay closed.
   checkClosed: { type: Function },
+  // Returns the value to store when the user closes the callout.
   closeCallback: { type: Function },
 });
 
-const isClosed = ref(false);
+// A cookie (not localStorage) so the server can read it too: the callout is
+// rendered closed from the first paint instead of flashing and then hiding.
+const closedValue = useCookie(`${closeId}-closed`, {
+  maxAge: 60 * 60 * 24 * 2,
+  sameSite: "lax",
+});
+
+const isClosed = computed(() =>
+  checkClosed ? checkClosed(closedValue.value) : Boolean(closedValue.value)
+);
 
 const emit = defineEmits(["close"]);
 
-const closeCallout = (callback) => {
-  localStorage.setItem(`${closeId}-closed`, callback);
+const closeCallout = () => {
+  closedValue.value = closeCallback ? closeCallback() : "true";
   emit("close");
-  isClosed.value = true;
 };
-
-onMounted(() => {
-  isClosed.value = checkClosed();
-});
 </script>
 
 <style lang="scss" scoped>

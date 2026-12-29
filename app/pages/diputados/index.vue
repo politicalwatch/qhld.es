@@ -174,8 +174,8 @@ const prepareForSorting = (name) => {
   return clean_name;
 };
 
-const checkCalloutClosedDate = () => {
-  const savedDate = localStorage.getItem("qhld-birthday-closed");
+// Closed state is kept per day: the callout reappears the next day.
+const checkCalloutClosedDate = (savedDate) => {
   if (!savedDate) {
     return false;
   }

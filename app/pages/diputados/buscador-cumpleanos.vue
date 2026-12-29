@@ -86,21 +86,4 @@ const prepareForSorting = (name) => {
 
   return clean_name;
 };
-
-const checkCalloutClosedDate = () => {
-  const savedDate = localStorage.getItem("qhld-birthday-closed");
-  if (!savedDate) {
-    return false;
-  }
-
-  const today = new Date();
-  const formattedToday = today.toISOString().split("T")[0]; // Get today's date in YYYY-MM-DD format
-
-  return savedDate === formattedToday;
-};
-
-const getTodayDate = () => {
-  const today = new Date();
-  return today.toISOString().split("T")[0]; // Get today's date in YYYY-MM-DD format
-};
 </script>
