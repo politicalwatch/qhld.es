@@ -34,11 +34,20 @@
       :ranking="getRanking"
     />
     <Loader
-      v-if="allDeputies.length == 0"
+      v-if="deputiesStatus === 'pending' || deputiesStatus === 'idle'"
       title="Cargando diputados"
       subtitle="Puede llevar algun tiempo"
     />
+    <NotFound
+      v-else-if="deputiesStatus === 'error'"
+      message="No se han podido cargar los diputados. Inténtalo de nuevo más tarde."
+    />
+    <NotFound
+      v-else-if="allDeputies.length === 0"
+      message="No hay diputados disponibles en este momento."
+    />
     <CardGrid
+      v-else
       :items="getFilteredDeputies"
       type="deputy"
       layout="large"
@@ -60,9 +69,10 @@ import PageHeader from "@/components/PageHeader.vue";
 import Loader from "@/components/Loader.vue";
 import CardGrid from "@/components/CardGrid.vue";
 import Callout from "@/components/Callout.vue";
+import NotFound from "@/components/NotFound.vue";
 
 const { data: birthdays } = await useBirthdays();
-const [{ data: allDeputies }, { data: allParliamentaryGroups }, { data: allTopics }] =
+const [{ data: allDeputies, status: deputiesStatus }, { data: allParliamentaryGroups }, { data: allTopics }] =
   await Promise.all([useDeputies(), useParliamentaryGroups(), useTopics()]);
 
 const filters = ref({});

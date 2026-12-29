@@ -3,12 +3,20 @@
     <PageHeader title="Buscador de cumpleaños" />
     <DeputiesBirthdayForm @setFilters="setFilters" />
     <Loader
-      v-if="allDeputies.length == 0"
+      v-if="deputiesStatus === 'pending' || deputiesStatus === 'idle'"
       title="Cargando diputados"
       subtitle="Puede llevar algun tiempo"
     />
+    <NotFound
+      v-else-if="deputiesStatus === 'error'"
+      message="No se han podido cargar los diputados. Inténtalo de nuevo más tarde."
+    />
+    <NotFound
+      v-else-if="allDeputies.length === 0"
+      message="No hay diputados disponibles en este momento."
+    />
     <CardGrid
-      v-if="getFilteredDeputies.length > 0"
+      v-else-if="getFilteredDeputies.length > 0"
       :items="getFilteredDeputies"
       type="deputy"
       layout="large"
@@ -31,8 +39,9 @@ import DeputiesBirthdayForm from "@/components/DeputiesBirthdayForm.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import Loader from "@/components/Loader.vue";
 import CardGrid from "@/components/CardGrid.vue";
+import NotFound from "@/components/NotFound.vue";
 
-const { data: allDeputies } = await useDeputies();
+const { data: allDeputies, status: deputiesStatus } = await useDeputies();
 
 const filters = ref({});
 

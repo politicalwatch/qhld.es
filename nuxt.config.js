@@ -180,6 +180,8 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    // TEMPORAL: la portada redirige al listado de diputados. Quitar para recuperar la Home.
+    "/": { redirect: { to: "/diputados", statusCode: 302 } },
     "/huella": { redirect: { to: "/indice-actividad-parlamentaria", statusCode: 301 } },
   },
 
