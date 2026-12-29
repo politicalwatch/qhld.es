@@ -93,7 +93,7 @@ export default defineNuxtPlugin(() => {
       const data = await backendFetch('/footprint/by-topic', {
         query: { topic },
       });
-      return data.deputies.slice(0, limit);
+      return (data?.deputies ?? []).slice(0, limit);
     },
 
     getFootprintRange: () =>

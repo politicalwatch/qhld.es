@@ -31,45 +31,51 @@
     </div>
 
     <div id="topic" class="o-container o-section">
-      <!-- Frequency chart + deputies ranking -->
+      <!-- Each section renders nothing when the API has no data for this topic,
+           and an error message only when the request actually failed. -->
+
+      <!-- Frequency chart -->
       <AsyncSection
-        :status="deputiesStatus"
-        loading-title="Cargando datos"
+        :status="weeklyStatus"
+        loading-title="Cargando gráfico"
         loading-subtitle="Puede llevar unos segundos"
-        error-message="No se pudieron cargar los datos de esta temática."
+        error-message="No se pudo cargar el gráfico de esta temática."
         class="u-padding-top-2"
       >
-        <template v-if="deputies.length > 0">
-          <div class="u-padding-top-2">
-            <h2 class="u-uppercase u-margin-bottom-2 c-topic__title">
-              Frecuencia de las iniciativas
-            </h2>
-            <FrequencyChart
-              v-if="topicsByWeek"
-              :topicsStyles="styles"
-              :topic="topic"
-              :dataset="topicsByWeek"
-              :aggreagatedDataset="allTopicsByWeek"
-              @update:showComparativeMode="loadAllTopicsByWeek()"
-            />
-            <Loader
-              v-else-if="weeklyStatus === 'pending'"
-              title="Cargando gráfico"
-              subtitle="Puede llevar unos segundos"
-            />
-          </div>
-          <div class="u-padding-top-2">
-            <h2 class="u-uppercase u-margin-bottom-4 c-topic__title">
-              En esta temática destacan...
-            </h2>
-            <CardGrid
-              :items="deputies"
-              type="deputy"
-              layout="large"
-              :footprintByTopic="topic.name"
-            />
-          </div>
-        </template>
+        <!-- FrequencyChart draws random data when given [], so require real data -->
+        <div v-if="topicsByWeek?.length" class="u-padding-top-2">
+          <h2 class="u-uppercase u-margin-bottom-2 c-topic__title">
+            Frecuencia de las iniciativas
+          </h2>
+          <FrequencyChart
+            :topicsStyles="styles"
+            :topic="topic"
+            :dataset="topicsByWeek"
+            :aggreagatedDataset="allTopicsByWeek"
+            @update:showComparativeMode="loadAllTopicsByWeek()"
+          />
+        </div>
+      </AsyncSection>
+
+      <!-- Deputies ranking -->
+      <AsyncSection
+        :status="deputiesStatus"
+        loading-title="Cargando diputados"
+        loading-subtitle="Puede llevar unos segundos"
+        error-message="No se pudieron cargar los diputados destacados de esta temática."
+        class="u-padding-top-2"
+      >
+        <div v-if="deputies.length > 0" class="u-padding-top-2">
+          <h2 class="u-uppercase u-margin-bottom-4 c-topic__title">
+            En esta temática destacan...
+          </h2>
+          <CardGrid
+            :items="deputies"
+            type="deputy"
+            layout="large"
+            :footprintByTopic="topic.name"
+          />
+        </div>
       </AsyncSection>
 
       <!-- Latest initiatives -->
@@ -114,7 +120,6 @@ definePageMeta({ name: 'topic' });
 
 import Results from "@/components/Results.vue";
 import CardGrid from "@/components/CardGrid.vue";
-import Loader from "@/components/Loader.vue";
 import SaveAlert from "@/components/SaveAlert.vue";
 import FrequencyChart from "@/components/FrequencyChart.vue";
 import AsyncSection from "@/components/AsyncSection.vue";
@@ -262,6 +267,18 @@ defineOgImage('Topic', {
 
 // ── Lazy client-side fetches ────────────────────────────────────────────────
 
+// The backend answers 404 when a topic has no footprint/stats documents yet.
+// That means "no data", not a failure: return the empty value so the section
+// renders nothing, and let real failures (5xx, network) surface as errors.
+const emptyOn404 = async (request, emptyValue) => {
+  try {
+    return await request();
+  } catch (error) {
+    if ((error?.statusCode ?? error?.response?.status) === 404) return emptyValue;
+    throw error;
+  }
+};
+
 // Stats for the header counter (lazy — header shows '' until loaded, then updates)
 const { data: stats } = useAsyncData(
   () => `topic-stats-${route.params.id}`,
@@ -279,7 +296,10 @@ const topicStat = computed(() => {
 const { data: deputies, status: deputiesStatus } = useAsyncData(
   () => `topic-deputies-${route.params.id}`,
   async () => {
-    const ranking = await $api.getDeputiesRanking(topic.value.name, 6);
+    const ranking = await emptyOn404(
+      () => $api.getDeputiesRanking(topic.value.name, 6),
+      [],
+    );
     return ranking
       .map((d) => {
         const deputy = allDeputies.value?.find((dep) => dep.name === d.name);
@@ -294,14 +314,14 @@ const { data: deputies, status: deputiesStatus } = useAsyncData(
 // Topics-by-week for the frequency chart
 const { data: topicsByWeek, status: weeklyStatus } = useAsyncData(
   () => `topic-by-week-${route.params.id}`,
-  () => $api.getTopicsByWeek(topic.value.name),
+  () => emptyOn404(() => $api.getTopicsByWeek(topic.value.name), []),
   { lazy: true, server: false, default: () => null }
 );
 
 // All-topics-by-week for the comparative chart overlay; only loaded on demand
 const { data: allTopicsByWeek, execute: loadAllTopicsByWeek } = useAsyncData(
   'all-topics-by-week',
-  () => $api.getAllTopicsByWeek(),
+  () => emptyOn404(() => $api.getAllTopicsByWeek(), null),
   { lazy: true, server: false, default: () => null, immediate: false }
 );
 
