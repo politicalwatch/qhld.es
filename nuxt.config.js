@@ -114,13 +114,21 @@ export default defineNuxtConfig({
       barButtonHoverColor: "#000",
     },
     cookies: {
-      necessary: [],
+      necessary: [
+        {
+          id: "callout",
+          name: { es: "Preferencias de visualización" },
+          description: { es: "Recuerda que ha cerrado el aviso de cumpleaños de la página de diputados para no volver a mostrarlo ese día. Caduca a los 2 días." },
+          links: { "/politica-de-cookies": "Política de cookies" },
+          targetCookieIds: ["qhld-birthday-closed"],
+        },
+      ],
       optional: [
         {
           id: "ga",
           name: { es: "Google Analytics" },
           description: { es: "Cookies de analítica. Nos ayudan a entender cómo se usa el sitio." },
-          links: { "Política de cookies": "/politica-de-cookies" },
+          links: { "/politica-de-cookies": "Política de cookies" },
           targetCookieIds: ["_ga", "_gid", "_gat", "_ga_E3P8ZBBM2R"],
         },
       ],

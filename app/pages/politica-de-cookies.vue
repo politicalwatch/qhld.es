@@ -57,6 +57,12 @@
           </p>
           <ul>
             <li>
+              <em>qhld-birthday-closed</em>: Cookie propia y técnica. Guarda
+              la fecha en la que ha cerrado el aviso de cumpleaños de la página
+              de diputados, para no volver a mostrárselo ese mismo día. No
+              contiene datos personales y caduca a los 2 días.
+            </li>
+            <li>
               <em>_ga</em>: Esta cookie de Google es utilizada para su servicio
               de Google Analytics. Estas cookies de Google Analytics generan un
               ID de usuario anónimo, que es el que se utiliza para hacer
