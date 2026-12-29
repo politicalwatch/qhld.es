@@ -195,7 +195,7 @@
         </router-link>
       </template>
       <template v-else>
-        <message type="info" icon>
+        <message type="info" icon class="u-text-center">
           No se han encontrado iniciativas para este diputado/a
         </message>
       </template>
